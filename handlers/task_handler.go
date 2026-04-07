@@ -17,12 +17,21 @@ func GetTasks(c *fiber.Ctx) error {
 func GetTask(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 
-	id, _ := strconv.Atoi(idParam)
+	// id, _ := strconv.Atoi(idParam)
+	// adding error handling for strconv.Atoi
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": "invalid task ID",
+		})
+	}
 
 	task := store.GetTaskByID(id)
 
 	if task == nil {
-		return c.Status(200).JSON(fiber.Map{
+		// return c.Status(200).JSON(fiber.Map{ 
+		// wrong status code, should be 404
+		return c.Status(404).JSON(fiber.Map{
 			"error": "task not found",
 		})
 	}
@@ -45,9 +54,23 @@ func CreateTask(c *fiber.Ctx) error {
 func DeleteTask(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 
-	id, _ := strconv.Atoi(idParam)
+	// id, _ := strconv.Atoi(idParam)
+	// adding error handling for strconv.Atoi
+	id, err := strconv.Atoi(idParam)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": "invalid task ID",
+		})
+	}
 
-	store.DeleteTask(id)
+	// store.DeleteTask(id)
+	// adding error handling for store.DeleteTask
+	deleted := store.DeleteTask(id)
+	if !deleted {
+		return c.Status(404).JSON(fiber.Map{
+			"error": "task not found",
+		})
+	}
 
 	return c.JSON(fiber.Map{
 		"message": "deleted",

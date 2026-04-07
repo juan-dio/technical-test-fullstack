@@ -1,44 +1,17 @@
 # Stability Team Technical Test
 
-This repository contains a simple Task Manager API built with Go and Fiber.
-Your task is to improve the stability and correctness of this system.
+## Issues Identified
 
-## Setup
+1. The `GetTask` function in `task_handler` returns a `200 OK` status when the task is not found. This should return `404 Not Found` instead.
+2. There is no validation in the `GetTask` and `DeleteTask` handlers, particularly for invalid IDs or parsing errors.
+3. The `GetTaskByID` function returns a pointer to a copied value rather than the original task in the slice. As a result, any changes made to the returned task will not affect the original slice element.
 
-Install dependencies:
-go mod tidy
+## Fixes Implemented
 
-Run the server:
-go run main.go
+1. Updated the `GetTask` function in `task_handler` to return `404 Not Found` instead of `200 OK` when the task does not exist.
+2. Added ID validation and returned `400 Bad Request` when the provided ID is invalid.
+3. Updated `GetTaskByID` to return a pointer to the actual task in the slice rather than a copy.
 
-Server will run at:
-http://localhost:3000
+## Improvement Added
 
-## Available Endpoints
-
-GET /tasks  
-GET /tasks/:id  
-POST /tasks  
-DELETE /tasks/:id
-
-## Your Tasks
-
-1. Run the project
-2. Identify issues or bugs
-3. Fix the issues
-4. Add one improvement to the project
-
-Examples of improvements:
-- input validation
-- better error handling
-- improved API responses
-- code refactoring
-
-## Submission
-
-Submit a GitHub repository containing:
-- your updated code
-- a README explaining:
-  - what issues you found
-  - how you fixed them
-  - what improvement you added
+In the `DeleteTask` function, the loop previously continued iterating even after the target task had been deleted. I optimized this by returning immediately after deletion to stop the loop. I also added a `false` return value when the ID is not found, allowing the caller to determine whether the deletion was successful.
